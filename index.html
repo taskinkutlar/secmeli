@@ -426,55 +426,34 @@
     }).catch(function () { btn.disabled = false; btn.textContent = 'Gönder'; uyar('formUyari', 'Bağlantı hatası oluştu. Tekrar dene.'); });
   });
 
-  /* Arka plan müziği: tarayıcıda üretilen sakin bir döngü (ses dosyası yok). Tarayıcılar sesi ilk dokunuştan önce başlatmaz. */
+  /* Arka plan müziği: muzik.mp3 sürekli döngüde çalar. Tarayıcılar sesi ilk dokunuştan önce başlatmaz. */
   var Muzik = (function () {
-    var AC = window.AudioContext || window.webkitAudioContext, ctx = null, ana = null, zaman = 0, adim = 0, tik = null, calar = false;
-    var S = 0.42, SIRA = [0, 1, 2, 1, 0, 2, 1, 2];
-    var AKOR = [[261.63, 329.63, 392.00], [220.00, 261.63, 329.63], [174.61, 220.00, 261.63], [196.00, 246.94, 293.66]];
-    function nota(f, t, sure, siddet, tip) {
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = tip; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(siddet, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
-      o.connect(g); g.connect(ana); o.start(t); o.stop(t + sure + 0.05);
-    }
-    function planla() {
-      while (zaman < ctx.currentTime + 0.7) {
-        var a = AKOR[Math.floor(adim / 8) % 4], i = adim % 8;
-        if (i === 0) a.forEach(function (f) { nota(f / 2, zaman, S * 8, 0.05, 'sine'); });
-        nota(a[SIRA[i]] * 2, zaman, S * 1.9, 0.055, 'triangle');
-        zaman += S; adim++;
-      }
-    }
+    var ses = null, calar = false;
     function dugme() {
       var b = $('muzikBtn'); if (!b) return;
       b.setAttribute('aria-pressed', calar ? 'true' : 'false'); b.textContent = calar ? '♪ Müzik açık' : '♪ Müzik kapalı';
     }
     function ac() {
-      if (!AC || calar) return;
+      if (calar || typeof Audio === 'undefined') return;
       try {
-        if (!ctx) { ctx = new AC(); ana = ctx.createGain(); ana.gain.value = 0.0001; ana.connect(ctx.destination); }
-        ctx.resume();
-        ana.gain.cancelScheduledValues(ctx.currentTime); ana.gain.setValueAtTime(0.0001, ctx.currentTime);
-        ana.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 0.8);
-        zaman = ctx.currentTime + 0.1; calar = true; planla(); tik = setInterval(planla, 200);
+        if (!ses) { ses = new Audio('muzik.mp3'); ses.loop = true; ses.preload = 'auto'; ses.volume = 0.35; }
+        calar = true;
+        var p = ses.play();
+        if (p && p.catch) p.catch(function () { calar = false; dugme(); });
       } catch (e) { calar = false; }
       dugme();
     }
     function kapat() {
       if (!calar) return;
-      calar = false; clearInterval(tik);
-      try {
-        ana.gain.cancelScheduledValues(ctx.currentTime); ana.gain.setValueAtTime(ana.gain.value, ctx.currentTime);
-        ana.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.3);
-        setTimeout(function () { if (!calar) ctx.suspend(); }, 450);
-      } catch (e) {}
+      calar = false;
+      try { ses.pause(); } catch (e) {}
       dugme();
     }
     function tercih(v) {
       try { if (v === undefined) return localStorage.getItem('muzik') !== '0'; localStorage.setItem('muzik', v ? '1' : '0'); } catch (e) {}
       return true;
     }
-    return { ac: ac, kapat: kapat, tercih: tercih, calar: function () { return calar; }, var: !!AC };
+    return { ac: ac, kapat: kapat, tercih: tercih, calar: function () { return calar; }, var: typeof Audio !== 'undefined' };
   })();
   (function () {
     var b = $('muzikBtn');
