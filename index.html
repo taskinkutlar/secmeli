@@ -168,7 +168,7 @@
       <input type="text" id="veliAd" autocomplete="off" maxlength="80">
       <p class="not" id="veliAdNot">Soyadı farklıysa ya da ad eksikse kutuyu düzeltebilirsin.</p>
       <label class="alan" for="veliTel">Veli telefonu</label>
-      <input type="text" id="veliTel" inputmode="tel" autocomplete="off" maxlength="16" placeholder="05__ ___ __ __">
+      <input type="text" id="veliTel" inputmode="numeric" autocomplete="off" maxlength="15" value="0 5" placeholder="0 5__ ___ __ __">
 
       <div class="imzalar">
         <div class="imza" id="imzaOgrKutu">
@@ -271,12 +271,26 @@
   });
   var veliBilgi = { anne: '', baba: '' }, soyad = '';
   function veliTur() { var r = document.querySelector('input[name=veliTur]:checked'); return r ? r.value : ''; }
+  /* Telefon: "0 5" sabit, toplam 11 hane, "0 505 562 11 12" biçiminde maskelenir. */
+  function telBicim(v) {
+    var d = String(v == null ? '' : v).replace(/\D/g, '');
+    if (d.length >= 12 && d.indexOf('90') === 0) d = d.slice(2);
+    if (d.charAt(0) === '0') d = d.slice(1);
+    if (d.charAt(0) === '5') d = d.slice(1);
+    d = d.slice(0, 9);
+    var p = ['0 5' + d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)];
+    return p.filter(function (x) { return x; }).join(' ');
+  }
   function telTemiz() {
     var t = $('veliTel').value.replace(/\D/g, '');
-    if (t.length === 12 && t.indexOf('90') === 0) t = t.slice(2);
-    if (t.length === 11 && t.charAt(0) === '0') t = t.slice(1);
-    return /^[2-5]\d{9}$/.test(t) ? t : '';
+    return /^05\d{9}$/.test(t) ? t.slice(1) : '';
   }
+  (function () {
+    var t = $('veliTel');
+    var sona = function () { try { t.setSelectionRange(t.value.length, t.value.length); } catch (e) {} };
+    t.addEventListener('input', function () { t.value = telBicim(t.value); sona(); });
+    t.addEventListener('focus', function () { if (t.value.length < 3) t.value = '0 5'; setTimeout(sona, 0); });
+  })();
   function veliAdTemiz() { var a = $('veliAd').value.replace(/\s+/g, ' ').trim(); return a.length >= 5 && a.indexOf(' ') > 0 && !/\d/.test(a) ? a : ''; }
   Array.prototype.forEach.call(document.getElementsByName('veliTur'), function (r) {
     r.addEventListener('change', function () {
@@ -291,7 +305,7 @@
   function dilekceEksik() {
     if (!veliTur()) return 'Dilekçede velini seç';
     if (!veliAdTemiz()) return 'Velinin adını ve soyadını yaz';
-    if (!telTemiz()) return 'Veli telefonunu 10 haneli yaz';
+    if (!telTemiz()) return 'Veli telefonunu eksiksiz yaz';
     if (!imzaOgr.dolu()) return 'Öğrenci imzası eksik';
     if (!imzaVeli.dolu()) return 'Veli imzası eksik';
     return '';
@@ -378,7 +392,7 @@
     $('imzaOgrKim').textContent = s.ad;
     if (s.oncekiVeli && s.oncekiVeli.tur) {
       Array.prototype.forEach.call(document.getElementsByName('veliTur'), function (r) { r.checked = r.value === s.oncekiVeli.tur; });
-      $('veliAd').value = s.oncekiVeli.ad || ''; $('veliTel').value = s.oncekiVeli.tel || '';
+      $('veliAd').value = s.oncekiVeli.ad || ''; $('veliTel').value = telBicim(s.oncekiVeli.tel || '');
       $('oncekiNot').textContent = 'Daha önce yaptığın seçimler işaretli geldi. Değiştirip tekrar gönderebilirsin; imzaların yeniden atılması gerekir.';
     }
     $('giris').hidden = true; $('form').hidden = false; $('cubuk').hidden = false;
