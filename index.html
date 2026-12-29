@@ -196,7 +196,7 @@
         var ad = el('span', 'ad', d.ad);
         if (d.kez) ad.appendChild(el('span', 'kez', 'Lise boyunca en fazla ' + d.kez + ' kez alınabilir'));
         ust.appendChild(ad);
-        if (d.saat.length === 1) ust.appendChild(el('span', 'tek', d.saat[0] + ' saat'));
+        ust.appendChild(el('span', 'tek', d.saat.join(' / ') + ' saat'));
         kutu.appendChild(ust);
         var saatKap = null;
         if (d.saat.length > 1) {
