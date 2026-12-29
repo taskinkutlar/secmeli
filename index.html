@@ -65,6 +65,24 @@
   #sayac { flex:1; font-weight:800; font-size:16px; font-variant-numeric:tabular-nums; }
   #sayac small { display:block; font-weight:500; font-size:12.5px; color:var(--soluk); }
   #cubuk button.ana { width:auto; margin:0; padding:12px 22px; }
+  .dilekce { border-top:5px solid var(--lacivert); }
+  .dilekce h2 { text-align:center; font-size:16px; text-wrap:balance; }
+  .dilekce .makam { text-align:center; font-weight:700; margin:10px 0 8px; font-size:14.5px; }
+  .dilekce .metin { margin:0; text-align:justify; hyphens:auto; }
+  .dilekce .tarih { margin:8px 0 0; font-weight:600; }
+  .veliSec { display:flex; flex-wrap:wrap; gap:8px; }
+  .veliSec label { flex:1 1 30%; border:1px solid var(--kenar); border-radius:8px; padding:10px 12px; cursor:pointer; font-weight:650; display:flex; gap:8px; align-items:flex-start; }
+  .veliSec label small { display:block; font-weight:400; color:var(--soluk); font-size:12.5px; }
+  .veliSec label:has(input:checked) { border-color:var(--lacivert); background:#eef7fc; }
+  .veliSec input { margin-top:3px; accent-color:var(--lacivert); width:17px; height:17px; flex:none; }
+  .imzalar { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:6px; }
+  @media (max-width:520px) { .imzalar { grid-template-columns:1fr; } }
+  .imza .ust { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:14px 0 6px; }
+  .imza .ust b { font-size:15px; }
+  .imza .kim { font-size:13px; color:var(--soluk); min-height:1.4em; }
+  .imza canvas { display:block; width:100%; height:150px; border:1.5px dashed var(--kenar); border-radius:8px; background:#fff; touch-action:none; cursor:crosshair; }
+  .imza.dolu canvas { border-style:solid; border-color:var(--lacivert); }
+  .imza button { border:1px solid var(--kenar); background:#fff; color:var(--murekkep); border-radius:6px; padding:4px 10px; font-size:13px; cursor:pointer; }
   .bitti { border-top:5px solid var(--sari); }
   .bitti h2 { color:var(--yesil); font-size:19px; }
   .bitti ul { padding-left:20px; margin:8px 0; }
@@ -108,12 +126,45 @@
     </details>
 
     <div id="gruplar"></div>
+
+    <section class="kart dilekce">
+      <h2 id="dlBaslik"></h2>
+      <p class="makam">SARIYER HÜSEYİN KALKAVAN MESLEKİ VE TEKNİK ANADOLU LİSESİ MÜDÜRLÜĞÜNE</p>
+      <p class="metin" id="dlMetin"></p>
+      <p class="metin tarih">Gereğini arz ederim. <span id="dlTarih"></span></p>
+
+      <label class="alan" id="veliEtiket">Velin kim?</label>
+      <div class="veliSec" role="radiogroup" aria-labelledby="veliEtiket">
+        <label><input type="radio" name="veliTur" value="Anne"><span>Annem<small id="anneAd"></small></span></label>
+        <label><input type="radio" name="veliTur" value="Baba"><span>Babam<small id="babaAd"></small></span></label>
+        <label><input type="radio" name="veliTur" value="Diğer"><span>Diğer<small>Yasal velim başka biri</small></span></label>
+      </div>
+      <label class="alan" for="veliAd">Velinin adı soyadı</label>
+      <input type="text" id="veliAd" autocomplete="off" maxlength="80">
+      <p class="not" id="veliAdNot">Soyadı farklıysa ya da ad eksikse kutuyu düzeltebilirsin.</p>
+      <label class="alan" for="veliTel">Veli telefonu</label>
+      <input type="text" id="veliTel" inputmode="tel" autocomplete="off" maxlength="16" placeholder="05__ ___ __ __">
+
+      <div class="imzalar">
+        <div class="imza" id="imzaOgrKutu">
+          <div class="ust"><b>Öğrencinin imzası</b><button type="button" data-temizle="ogr">Temizle</button></div>
+          <canvas id="imzaOgr" aria-label="Öğrenci imza alanı"></canvas>
+          <div class="kim" id="imzaOgrKim"></div>
+        </div>
+        <div class="imza" id="imzaVeliKutu">
+          <div class="ust"><b>Velinin imzası</b><button type="button" data-temizle="veli">Temizle</button></div>
+          <canvas id="imzaVeli" aria-label="Veli imza alanı"></canvas>
+          <div class="kim" id="imzaVeliKim"></div>
+        </div>
+      </div>
+      <p class="not">İmzayı telefonda parmağınla ya da kalemle, bilgisayarda fareyle kutunun içine at. Veli imzasını velin kendisi atmalıdır.</p>
+    </section>
     <div class="uyari" id="formUyari" role="alert" hidden></div>
   </div>
 
   <section class="kart bitti" id="tamam" hidden>
     <h2 id="tamamBaslik"></h2>
-    <p style="margin:0">2027-2028 eğitim öğretim yılı için seçtiğin dersler:</p>
+    <p style="margin:0">2027-2028 öğretim yılı için seçtiğin dersler ve dilekçen okul idaresine ulaştı:</p>
     <ul id="tamamListe"></ul>
     <p class="not">Bir derste yeterli sayıda öğrenci olmazsa o ders açılmayabilir; bu durumda okul idaresi seninle görüşür. Seçimini 15 Ocak 2027 Cuma 23:59'a kadar aynı bilgilerle tekrar girerek değiştirebilirsin.</p>
   </section>
@@ -152,6 +203,74 @@
     }).catch(function () { btn.disabled = false; btn.textContent = 'Giriş yap'; uyar('girisUyari', 'Bağlantı hatası oluştu. Tekrar dene.'); });
   });
   $('son4').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('girisBtn').click(); });
+
+  // İmza alanı: parmak, kalem ya da fareyle çizim
+  function ImzaPedi(tuval, kutu) {
+    var p = this, c = tuval.getContext('2d'), ciziyor = false, son = null;
+    p.uzunluk = 0;
+    p.boyutla = function () {
+      var o = window.devicePixelRatio || 1, r = tuval.getBoundingClientRect();
+      if (!r.width) return;
+      tuval.width = Math.round(r.width * o); tuval.height = Math.round(r.height * o);
+      c.setTransform(o, 0, 0, o, 0, 0); c.lineWidth = 2.2; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#10243a';
+      c.fillStyle = '#fff'; c.fillRect(0, 0, r.width, r.height); p.uzunluk = 0; kutu.classList.remove('dolu');
+    };
+    p.temizle = function () { p.boyutla(); guncelle(); };
+    p.dolu = function () { return p.uzunluk > 60; };
+    p.veri = function () {
+      var en = Math.min(tuval.width, 560), k = document.createElement('canvas');
+      k.width = en; k.height = Math.round(tuval.height * en / tuval.width);
+      var kc = k.getContext('2d'); kc.fillStyle = '#fff'; kc.fillRect(0, 0, k.width, k.height); kc.drawImage(tuval, 0, 0, k.width, k.height);
+      return k.toDataURL('image/png');
+    };
+    function nokta(e) {
+      var r = tuval.getBoundingClientRect(), o = window.devicePixelRatio || 1, k = r.width ? (tuval.width / o) / r.width : 1;
+      return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k };
+    }
+    tuval.addEventListener('pointerdown', function (e) {
+      if (e.button) return; e.preventDefault(); ciziyor = true; son = nokta(e);
+      try { tuval.setPointerCapture(e.pointerId); } catch (x) {}
+      c.beginPath(); c.arc(son.x, son.y, 1.1, 0, 6.3); c.fillStyle = '#10243a'; c.fill(); p.uzunluk += 1;
+    });
+    tuval.addEventListener('pointermove', function (e) {
+      if (!ciziyor) return; e.preventDefault(); var n = nokta(e);
+      c.beginPath(); c.moveTo(son.x, son.y); c.lineTo(n.x, n.y); c.stroke();
+      p.uzunluk += Math.hypot(n.x - son.x, n.y - son.y); son = n;
+    });
+    function bitir() { if (!ciziyor) return; ciziyor = false; kutu.classList.toggle('dolu', p.dolu()); guncelle(); }
+    tuval.addEventListener('pointerup', bitir); tuval.addEventListener('pointercancel', bitir); tuval.addEventListener('pointerleave', bitir);
+  }
+  var imzaOgr = new ImzaPedi($('imzaOgr'), $('imzaOgrKutu')), imzaVeli = new ImzaPedi($('imzaVeli'), $('imzaVeliKutu'));
+  Array.prototype.forEach.call(document.querySelectorAll('[data-temizle]'), function (b) {
+    b.addEventListener('click', function () { (b.dataset.temizle === 'ogr' ? imzaOgr : imzaVeli).temizle(); });
+  });
+  var veliBilgi = { anne: '', baba: '' }, soyad = '';
+  function veliTur() { var r = document.querySelector('input[name=veliTur]:checked'); return r ? r.value : ''; }
+  function telTemiz() {
+    var t = $('veliTel').value.replace(/\D/g, '');
+    if (t.length === 12 && t.indexOf('90') === 0) t = t.slice(2);
+    if (t.length === 11 && t.charAt(0) === '0') t = t.slice(1);
+    return /^[2-5]\d{9}$/.test(t) ? t : '';
+  }
+  function veliAdTemiz() { var a = $('veliAd').value.replace(/\s+/g, ' ').trim(); return a.length >= 5 && a.indexOf(' ') > 0 && !/\d/.test(a) ? a : ''; }
+  Array.prototype.forEach.call(document.getElementsByName('veliTur'), function (r) {
+    r.addEventListener('change', function () {
+      var ad = r.value === 'Anne' ? veliBilgi.anne : (r.value === 'Baba' ? veliBilgi.baba : '');
+      $('veliAd').value = ad ? ad + ' ' + soyad : '';
+      $('veliAd').placeholder = r.value === 'Diğer' ? 'Velinin adını ve soyadını yaz' : '';
+      if (!ad) $('veliAd').focus();
+      guncelle();
+    });
+  });
+  ['veliAd', 'veliTel'].forEach(function (id) { $(id).addEventListener('input', function () { guncelle(); }); });
+  function dilekceEksik() {
+    if (!veliTur()) return 'Dilekçede velini seç';
+    if (!veliAdTemiz()) return 'Velinin adını ve soyadını yaz';
+    if (!telTemiz()) return 'Veli telefonunu 10 haneli yaz';
+    if (!imzaOgr.dolu()) return 'Öğrenci imzası eksik';
+    if (!imzaVeli.dolu()) return 'Veli imzası eksik';
+    return '';
+  }
 
   function formuKur(s) {
     $('hosgeldin').textContent = 'Hoş geldin, ' + s.ad;
@@ -222,7 +341,23 @@
       det.appendChild(ic); kap.appendChild(det);
     });
 
+    // Dilekçe bölümü
+    var parca = s.ad.trim().split(/\s+/); soyad = parca[parca.length - 1]; veliBilgi = s.veli || { anne: '', baba: '' };
+    $('dlBaslik').textContent = '2027-2028 ÖĞRETİM YILI ' + plan.seneye + '. SINIF DERS SEÇİM DİLEKÇESİ';
+    $('dlMetin').textContent = 'Okulunuz ' + s.sinif + ' sınıfı, ' + s.no + ' numaralı, T.C. kimlik numarası ' + s.tc + ' olan öğrencisi ' + s.ad +
+      ' adına; 2027-2028 öğretim yılında ' + plan.seneye + '. sınıfta almak istediği seçmeli dersler yukarıda belirlenmiştir. ' +
+      'Tercih ettiğimiz derslerin, okulunuzun şartlarına uygun olması hâlinde okutulmasını istiyorum.';
+    $('dlTarih').textContent = new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    $('anneAd').textContent = veliBilgi.anne ? veliBilgi.anne + ' ' + soyad : '';
+    $('babaAd').textContent = veliBilgi.baba ? veliBilgi.baba + ' ' + soyad : '';
+    $('imzaOgrKim').textContent = s.ad;
+    if (s.oncekiVeli && s.oncekiVeli.tur) {
+      Array.prototype.forEach.call(document.getElementsByName('veliTur'), function (r) { r.checked = r.value === s.oncekiVeli.tur; });
+      $('veliAd').value = s.oncekiVeli.ad || ''; $('veliTel').value = s.oncekiVeli.tel || '';
+      $('oncekiNot').textContent = 'Daha önce yaptığın seçimler işaretli geldi. Değiştirip tekrar gönderebilirsin; imzaların yeniden atılması gerekir.';
+    }
     $('giris').hidden = true; $('form').hidden = false; $('cubuk').hidden = false;
+    imzaOgr.boyutla(); imzaVeli.boyutla();
     guncelle(); window.scrollTo(0, 0);
   }
 
@@ -240,25 +375,28 @@
       r.textContent = n ? n + ' ders seçildi' : (g.enAz ? 'En az 1 ders seç' : 'İsteğe bağlı');
       r.className = 'rozet' + (n ? ' tamam' : (g.enAz ? ' eksik' : ''));
     });
-    var alt = kalan > 0 ? kalan + ' saat daha seçmelisin' : (kalan < 0 ? (-kalan) + ' saat fazla seçtin' : (d.eksikGrup.length ? 'Her gruptan en az bir ders gerekli' : 'Seçimin tamam, gönderebilirsin'));
+    var alt = kalan > 0 ? kalan + ' saat daha seçmelisin' : (kalan < 0 ? (-kalan) + ' saat fazla seçtin' : (d.eksikGrup.length ? 'Her gruptan en az bir ders gerekli' : (dilekceEksik() || 'Her şey tamam, gönderebilirsin')));
     $('sayac').textContent = 'Seçilen: ' + d.toplam + ' / ' + plan.gerekli + ' saat';
     $('sayac').appendChild(el('small', '', alt));
-    $('gonderBtn').disabled = !(kalan === 0 && !d.eksikGrup.length);
+    $('imzaVeliKim').textContent = veliAdTemiz();
+    $('gonderBtn').disabled = !(kalan === 0 && !d.eksikGrup.length && !dilekceEksik());
     uyar('formUyari', '');
   }
 
   $('gonderBtn').addEventListener('click', function () {
     var d = durum();
-    if (d.toplam !== plan.gerekli || d.eksikGrup.length) return;
+    if (d.toplam !== plan.gerekli || d.eksikGrup.length || dilekceEksik()) return;
     var liste = Object.keys(secim).map(function (a) { var i = a.indexOf('|'); return { grup: a.slice(0, i), ad: a.slice(i + 1), saat: secim[a] }; });
     var btn = this; btn.disabled = true; btn.textContent = 'Gönderiliyor…';
-    sunucu('gonder', [kimlik.no, kimlik.son4, liste]).then(function (s) {
+    var dilekce = { veliTur: veliTur(), veliAd: veliAdTemiz(), veliTel: telTemiz(), imzaOgr: imzaOgr.veri(), imzaVeli: imzaVeli.veri() };
+    sunucu('gonder', [kimlik.no, kimlik.son4, liste, dilekce]).then(function (s) {
       btn.textContent = 'Gönder';
       if (!s || s.durum !== 'ok') { btn.disabled = false; uyar('formUyari', (s && s.mesaj) || 'Seçimin kaydedilemedi.'); $('formUyari').scrollIntoView({ block: 'center' }); return; }
       $('tamamBaslik').textContent = s.guncelleme ? 'Seçimin güncellendi' : 'Seçimin kaydedildi';
       var ul = $('tamamListe'); ul.textContent = '';
       plan.gruplar.forEach(function (g) { liste.filter(function (x) { return x.grup === g.kod; }).forEach(function (x) { ul.appendChild(el('li', '', x.ad + ' — ' + x.saat + ' saat')); }); });
       ul.appendChild(el('li', '', 'Toplam: ' + s.toplam + ' saat')).style.fontWeight = '700';
+      ul.appendChild(el('li', '', 'Veli: ' + dilekce.veliAd + ' — dilekçe iki imzayla kaydedildi'));
       $('form').hidden = true; $('cubuk').hidden = true; $('tamam').hidden = false; window.scrollTo(0, 0);
     }).catch(function () { btn.disabled = false; btn.textContent = 'Gönder'; uyar('formUyari', 'Bağlantı hatası oluştu. Tekrar dene.'); });
   });
